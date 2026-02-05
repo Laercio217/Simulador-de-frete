@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Calculadora de Frete LAS</title>
+
+<style>
+body{
+    font-family: Arial;
+    background:#0b3d91;
+    color:white;
+    text-align:center;
+    padding:40px;
+}
+input, button{
+    padding:10px;
+    margin:10px;
+    width:250px;
+    border-radius:5px;
+    border:none;
+    font-size:16px;
+}
+button{
+    background:#ffcc00;
+    font-weight:bold;
+    cursor:pointer;
+}
+#resultado{
+    margin-top:30px;
+    font-size:22px;
+    font-weight:bold;
+    color:#ffcc00;
+}
+</style>
+</head>
+
+<body>
+
+<h1>LAS Transportes - Calculadora de Frete</h1>
+
+<input type="number" id="distancia" placeholder="Distância (km)">
+<br>
+<input type="number" id="peso" placeholder="Peso (kg) até 1000kg">
+<br>
+<input type="number" id="valorNota" placeholder="Valor da Nota (R$)">
+<br>
+
+<button onclick="calcularFrete()">Calcular Frete</button>
+
+<div id="resultado"></div>
+
+<script>
+const tabelaFrete = [
+    {faixa:[0,100], valores:[300,280,250,220,200,180,150,120,100], perc:0.3},
+    {faixa:[101,300], valores:[600,550,500,450,400,350,300,250,200], perc:0.25},
+    {faixa:[301,600], valores:[900,850,800,750,700,650,600,550,500], perc:0.2},
+    {faixa:[601,1000], valores:[1300,1250,1200,1150,1100,1050,1000,950,900], perc:0.15}
+];
+
+function calcularFrete() {
+    const distancia = parseFloat(document.getElementById('distancia').value);
+    const peso = parseFloat(document.getElementById('peso').value);
+    const valorNota = parseFloat(document.getElementById('valorNota').value || 0);
+    const resultado = document.getElementById('resultado');
+
+    if (isNaN(distancia) || isNaN(peso)) {
+        resultado.innerText = "Preencha os campos corretamente.";
+        return;
+    }
+
+    const linha = tabelaFrete.find(item => distancia >= item.faixa[0] && distancia <= item.faixa[1]);
+
+    if (!linha) {
+        resultado.innerText = "Distância fora da faixa da tabela.";
+        return;
+    }
+
+    const valorPorKg = linha.valores[1];
+    let valorBase = 0;
+
+    if (peso <= 200) {
+        const pesoFaixas = [200,150,100,70,50,30,20,10,0];
+        let coluna = pesoFaixas.findIndex(limite => peso >= limite);
+        valorBase = linha.valores[coluna];
+    } else {
+    // Acima de 200kg usa o valor da coluna de 200kg (padrão ANTT)
+    valorBase = linha.valores[0];
+}
+
+
+    const despacho = 61.00;
+    const freteValor = valorNota * (linha.perc / 100);
+    const subtotal = valorBase + despacho + freteValor;
+
+    const totalFinal = subtotal * 1.35;
+
+    resultado.innerHTML = `Valor FINAL do frete para o cliente:<br><br>
+    R$ ${totalFinal.toFixed(2)}`;
+}
+</script>
+
+</body>
+</html>
